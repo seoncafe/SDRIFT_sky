@@ -322,7 +322,7 @@ class SkyModel:
         if result['model'] == 'sensitivity':
             p = result['sensitivity']
             title = fig._suptitle.get_text().replace('Zodiacal + DGL + Airglow', 'Sensitivity')
-            fig._suptitle.set_text(title + f"\n{p['snr']:g} sigma | {p['exposure_hours']:g} h usable | f_sys={100*p['f_sys']:g}% | {p['bin_side']}x{p['bin_side']} pixels | {p['n_reads']} reads")
+            fig._suptitle.set_text(title + f"\n{p['snr']:g} sigma | {p['exposure_hours']:g} h usable | f_sys={100*p['f_sys']:g}% | {p['bin_side']}x{p['bin_side']} pixels | {p['n_reads']} reads | efficiency {100*p['throughput']:g}%")
             fig.axes[-1].set_xlabel('Limiting AB mag / arcsec² (larger = deeper)')
         if target is not None:
             from_equ = from_equatorial(vector(*target), result['coords'])
@@ -383,6 +383,8 @@ def main():
     parser.add_argument('--bin-side', type=int, default=5)
     parser.add_argument('--snr', type=float, default=3.)
     parser.add_argument('--n-reads', type=int, default=1)
+    parser.add_argument('--throughput', type=float, default=None,
+                        help='In-band efficiency as a fraction (default: UV 0.5, VIS 0.9)')
     parser.add_argument('--date', '--utc', default=datetime.now(timezone.utc).isoformat())
     parser.add_argument('--model', default=None, help='zodiacal, dgl, zodiacal_dgl, airglow, total, sensitivity (default: total)')
     parser.add_argument('--kind', help='Compatibility alias for --model')
@@ -419,7 +421,8 @@ def main():
             moon_avoidance=not args.no_moon_avoidance, moon_separation=args.moon_separation, engine=args.engine)
         if model == 'sensitivity':
             options.update(f_sys=args.f_sys, exposure_hours=args.exposure_hours,
-                           bin_side=args.bin_side, snr=args.snr, n_reads=args.n_reads)
+                           bin_side=args.bin_side, snr=args.snr, n_reads=args.n_reads,
+                           throughput=args.throughput)
             if args.gui: raise ValueError('Sensitivity is available through the Python API/CLI and web UI')
         if args.gui:
             from airglow_orbit_gui import main as gui

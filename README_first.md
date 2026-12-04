@@ -855,12 +855,15 @@ It applies no HST correction or Earthshine contribution.
 | Binning side length | `bin_side` / `--bin-side` | **5**, i.e. 5×5 detector pixels |
 | Detection S/N | `snr` / `--snr` | 3 |
 | Readout count | `n_reads` / `--n-reads` | 1 |
+| In-band efficiency | `throughput` / `--throughput` | UV1/UV2/UV3: 0.5, VIS: 0.9 |
 
 The instrument defaults from the reference notebook are diameter 30 cm,
 detector pixel size 1.96″, read noise 1 e⁻/pixel/read, dark current
 0.05 e⁻/pixel/s, and constant effective efficiency 50% for UV1/UV2/UV3 and
 90% for VIS, with zero out-of-band leakage. The UV3 efficiency extends the UV
-assumption of the notebook. A 5×5 bin covers **9.8″×9.8″**. Binning is independent
+assumption of the notebook. The efficiency can be changed with `throughput` /
+`--throughput` (a fraction) and on the web in 1% steps (`UV 효율 (%)` for
+UV1–UV3, `VIS 효율 (%)` for VIS). A 5×5 bin covers **9.8″×9.8″**. Binning is independent
 of HEALPix NSIDE. For multiple accumulated exposures, set `n_reads` to the actual
 readout count; the default of one follows the notebook assumption.
 
@@ -917,7 +920,7 @@ intensities and geometry flags. Headers record `FSYS`, `EXPHOURS`, `BINSIDE`,
 
 For the web server above, select **Sensitivity · 한계 표면밝기** in the model
 selector. The web `f_sys (%)` field uses **0.05**, equivalent to Python
-`f_sys=0.0005`. Change exposure, binning, S/N or readout count to recompute;
+`f_sys=0.0005`. Change exposure, binning, S/N, readout count or efficiency to recompute;
 FITS.gz, PDF/print, PNG, Sun/Moon positions, separation boundaries and contours
 are available as for the other maps. This option is in the web interface and
 Python API/CLI, not the older desktop GUI.

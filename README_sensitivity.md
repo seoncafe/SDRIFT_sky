@@ -19,7 +19,7 @@ magnitude. Python and the web page use the same Gaussian CCD equation.
 | Detector pixel scale | `pixel_scale_arcsec` | 1.96″ |
 | Read noise | `read_noise_e` | 1 e⁻ per pixel per read |
 | Dark current | `dark_current_e_s` | 0.05 e⁻ per pixel per second |
-| Constant in-band efficiency | `throughput` | UV1/UV2/UV3: 0.5, VIS: 0.9 |
+| Constant in-band efficiency | `throughput` / `--throughput` | UV1/UV2/UV3: 0.5, VIS: 0.9 |
 
 The exposure time is the **effective accumulated exposure** given by the user.
 The background at the specified UTC and orbit position is assumed to persist
@@ -60,9 +60,12 @@ python3 -m http.server 8000
 Open `http://localhost:8000/docs/` and choose the **Sensitivity** entry
 as the model (the web interface is in Korean). Besides the date, band,
 coordinates, orbit, height, phase and ELV, you can change `f_sys (%)`, the
-exposure time, the bin side, the S/N and the number of readouts. The web input
-**0.05 means 0.05%**, the same as the Python input **0.0005**. The aperture,
-pixel scale, efficiency, read noise and dark current use the defaults in the
+exposure time, the bin side, the S/N, the number of readouts and the in-band
+efficiency. The web input **0.05 means 0.05%**, the same as the Python input
+**0.0005**. The efficiency is entered in percent in 1% steps, separately for the
+UV bands (`UV 효율 (%)`, default 50, used for UV1/UV2/UV3) and VIS
+(`VIS 효율 (%)`, default 90); 37 on the web equals `throughput=0.37` in Python.
+The aperture, pixel scale, read noise and dark current use the defaults in the
 table above on the web page.
 
 In Sensitivity mode, Sun and Moon avoidance are on and the airglow component is
@@ -161,9 +164,10 @@ python3 sdrift_sky.py \
 ```
 
 `airglow_orbit.py` uses the same CLI. `--pdf`, `--show` and
-`--coords galactic` are available. The CLI exposes the first five sensitivity
-settings of the table; the other instrument parameters can be changed through
-the Python API.
+`--coords galactic` are available. The CLI exposes `f_sys`, the exposure, the
+bin side, the S/N, the number of readouts and `--throughput` (a fraction; the
+band default is used when it is omitted); the other instrument parameters can be
+changed through the Python API.
 
 ## Equations
 
