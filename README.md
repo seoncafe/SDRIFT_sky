@@ -242,8 +242,8 @@ PALACE applies the Paranal nighttime column inside Earth's whole shadow and
 assumes an altitude distribution. The GLOW background is F10.7 = 100, Ap = 4;
 for each SZA χ it is the mean over four seasons and the two local solar times
 12 h ∓ χ/15 h (equinox, equator relation). It is not a global observed
-climatology. Gray marks Earth occultation. With the option "Airglow 부분 계산
-빗금", hatching marks directions where the model is incomplete because of the
+climatology. Gray marks Earth occultation. With the option "Airglow 부정확한
+부분 빗금", hatching marks directions where the model is incomplete because of the
 minimum supported altitude or the GLOW photoelectron cutoff (SZA ≥ 1.85 rad);
 without it these directions are drawn like the rest of the map. Zero radiance
 is +∞ mag and is excluded from the finite color range and contours.

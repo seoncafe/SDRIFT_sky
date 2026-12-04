@@ -879,7 +879,7 @@ angles, ELV and orbit parameters remain adjustable. Directions rejected by
 avoidance, ELV or Earth occultation are NaN. As in the other maps, sightlines
 outside airglow model support **retain their partial calculation**, rather than
 being removed; they are hatched only when the partial-airglow option is selected
-(`show_partial=True`, `--show-partial`, or "Airglow 부분 계산 빗금" on the web).
+(`show_partial=True`, `--show-partial`, or "Airglow 부정확한 부분 빗금" on the web).
 Check `model_valid` or `valid` when selecting samples for analysis; missing emission can make the partial
 sensitivity optimistic.
 

@@ -77,7 +77,7 @@ by the avoidance or ELV conditions.
 
 **Outside the airglow model support, the partial value is shown, as in the
 existing total-sky map; it is hatched only when the partial-airglow option is
-selected** ("Airglow 부분 계산 빗금" on the web, `show_partial=True` or
+selected** ("Airglow 부정확한 부분 빗금" on the web, `show_partial=True` or
 `--show-partial` in Python). The limit there can be optimistic because
 part of the airglow is missing. FITS files store the model validity separately.
 Sun/Moon positions and avoidance boundaries, the ELV boundary, the contour step

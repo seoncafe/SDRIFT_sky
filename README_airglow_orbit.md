@@ -76,7 +76,7 @@ avoidance/ELV conditions are pale gray and Earth occultation is gray. Directions
 outside the model range or beyond the photoelectron cutoff hold a partial result;
 by default they are drawn like the rest of the map. With `show_partial=True`,
 `--show-partial`, the GUI checkbox "Hatch partial airglow" or the web option
-"Airglow 부분 계산 빗금" they are hatched and left out of the contours.
+"Airglow 부정확한 부분 빗금" they are hatched and left out of the contours.
 
 The Moon direction is the one seen from the satellite (parallax up to about
 1.1° in LEO), so Moon avoidance and the Moon marker use that direction. The Sun
