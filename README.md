@@ -51,7 +51,7 @@ python3 sdrift_sky.py --ra 0 --dec 60 --date 2026-10-13T12:00:00Z --band VIS --m
 RA and DEC are in **degrees**, and the date is in **UTC**. `--model` is
 `zodiacal`, `dgl`, `zodiacal_dgl`, `airglow`, or `total`; the default is the
 three-component sum `total`. The airglow emission set is chosen separately with
-`--airglow-model combined/glow`. `--band` is UV1/UV2/UV3/VIS, default VIS.
+`--airglow-model combined/glow`. `--band` is NUV/VIS, default VIS.
 Dates must be within 1900–2100. Omit `--show` to compute a single direction
 only. The target is marked with a blue X on the map.
 
@@ -104,8 +104,7 @@ correlation is not an observation.
 ## Using the web page
 
 - Models: Zodiacal light / DGL / Zodiacal light + DGL / Airglow / Zodiacal light
-  + DGL + Airglow. Bands: UV1 (200–400 nm), UV2 (250–400 nm), UV3 (300–400 nm),
-  VIS (400–700 nm).
+  + DGL + Airglow. Bands: NUV (200–400 nm), VIS (400–700 nm).
 - The default model is Zodiacal light + DGL + Airglow, starting at the current
   UTC. The ▲/▼ buttons next to each date/time field and the keyboard ↑/↓ keys
   change the value and carry over field boundaries (month to year, day to
@@ -291,6 +290,6 @@ conditions to the brightness of the selected components.
 ## Sensitivity map
 
 [Equations and Python/web usage](README_sensitivity.md): limiting surface
-brightness against the three background components. Defaults: f_sys = 0.05%,
+brightness against the three background components. Defaults: f_sys = 0.01%,
 10 h effective accumulated exposure, 5×5 software binning, 3σ, in-band efficiency
-UV 50% / VIS 90% (adjustable in 1% steps).
+NUV 40% / VIS 60% (adjustable in 1% steps).

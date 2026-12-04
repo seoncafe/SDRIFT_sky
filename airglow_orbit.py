@@ -13,7 +13,7 @@ import warnings
 import numpy as np
 import healpy as hp
 from sky_coordinates import COORD_SYSTEMS, from_equatorial
-from sdrift_sky import _BackgroundModel as BackgroundModel, DEFAULT_DATA, BANDS, utc_time, coordinates, vector, boundary, ab_magnitude
+from sdrift_sky import _BackgroundModel as BackgroundModel, DEFAULT_DATA, BANDS, BAND_ALIASES, MENU_BANDS, utc_time, coordinates, vector, boundary, ab_magnitude
 
 R = 6371.
 MU = 398600.4418            # km^3 s^-2
@@ -199,6 +199,7 @@ class _OrbitModel(BackgroundModel):
                  moon_avoidance=True, moon_separation=60., engine='auto', step_km=2., phase=None, min_elv_deg=30., kind='total'):
         if kind not in MAP_LABELS: raise ValueError('Unknown map kind')
         if phase is not None: orbital_phase_deg = phase  # alias; NORTH_V2 convention
+        band = BAND_ALIASES.get(band, band)
         if band not in BANDS or model not in ('glow', 'combined'): raise ValueError('Unknown band/model')
         if not all(np.isfinite(x) for x in (sun_separation, moon_separation, step_km)) or not (0 <= sun_separation <= 180 and 0 <= moon_separation <= 180 and step_km > 0):
             raise ValueError('Separation angles must be 0-180; positive LOS step')

@@ -9,7 +9,7 @@ from tkinter import ttk, filedialog, messagebox
 from matplotlib.figure import Figure
 from matplotlib.backends.backend_tkagg import FigureCanvasTkAgg, NavigationToolbar2Tk
 from sdrift_sky import SkyModel
-from airglow_orbit import ORBIT_TYPES, BANDS, DEFAULT_DATA, MAP_LABELS, utc_time
+from airglow_orbit import ORBIT_TYPES, MENU_BANDS, DEFAULT_DATA, MAP_LABELS, utc_time
 
 
 class Viewer:
@@ -38,7 +38,7 @@ class Viewer:
         coordinate.bind('<<ComboboxSelected>>',lambda _:self.update())
         f=row(); entry(f,'orbit','Orbit','dawn-dusk',ORBIT_TYPES,16)
         entry(f,'height','H (km)','650',width=7); entry(f,'orbital_phase_deg','Orbital phase from north φ (°)','0',width=7)
-        entry(f,'band','Band','VIS',BANDS,6); self.component=entry(f,'airglow_model','Model','combined',('combined','glow'),10)
+        entry(f,'band','Band','VIS',MENU_BANDS,6); self.component=entry(f,'airglow_model','Model','combined',('combined','glow'),10)
         entry(f,'nside','NSIDE','128',('16','32','64','128'),5)
         f=row()
         entry(f,'min_elv_deg','Min ELV (deg)','30.0',width=6)

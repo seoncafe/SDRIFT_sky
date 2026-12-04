@@ -15,7 +15,9 @@ from sky_coordinates import COORD_SYSTEMS, check_coords, from_equatorial, to_equ
 DEFAULT_DATA = Path(__file__).resolve().parent / 'docs' / 'data'
 BACKGROUND_MODELS = ('zodiacal', 'dgl', 'zodiacal_dgl')
 MODELS = BACKGROUND_MODELS + ('airglow', 'total', 'sensitivity')
-BANDS = ('UV1', 'UV2', 'UV3', 'VIS')
+BANDS = ('NUV', 'UV2', 'UV3', 'VIS')
+MENU_BANDS = ('NUV', 'VIS')          # UV2/UV3 remain available in the API
+BAND_ALIASES = {'UV1': 'NUV'}         # former name of the 200-400 nm band
 ARCSEC_PER_RADIAN = 206264.80624709636
 
 
@@ -109,6 +111,7 @@ class _BackgroundModel:
     def evaluate(self, directions, date, band='VIS', model='zodiacal_dgl',
                  sun_avoidance=True, sun_separation=90., moon_avoidance=True, moon_separation=60.):
         """Return unmasked component fluxes plus a common avoidance validity mask."""
+        band = BAND_ALIASES.get(band, band)
         if model not in BACKGROUND_MODELS or band not in BANDS:
             raise ValueError('Unknown model or band')
         if not all(np.isfinite(a) and 0 <= a <= 180 for a in (sun_separation, moon_separation)):
@@ -378,13 +381,13 @@ def main():
     """One CLI shared by sdrift_sky.py and airglow_orbit.py."""
     parser = argparse.ArgumentParser(description='S-DRIFT: common sky brightness interface')
     parser.add_argument('--gui', action='store_true')
-    parser.add_argument('--f-sys', type=float, default=.0005, help='Fraction, e.g. .0005 = 0.05%%')
+    parser.add_argument('--f-sys', type=float, default=.0001, help='Fraction, e.g. .0001 = 0.01%%')
     parser.add_argument('--exposure-hours', type=float, default=10.)
     parser.add_argument('--bin-side', type=int, default=5)
     parser.add_argument('--snr', type=float, default=3.)
     parser.add_argument('--n-reads', type=int, default=1)
     parser.add_argument('--throughput', type=float, default=None,
-                        help='In-band efficiency as a fraction (default: UV 0.5, VIS 0.9)')
+                        help='In-band efficiency as a fraction (default: NUV 0.4, VIS 0.6)')
     parser.add_argument('--date', '--utc', default=datetime.now(timezone.utc).isoformat())
     parser.add_argument('--model', default=None, help='zodiacal, dgl, zodiacal_dgl, airglow, total, sensitivity (default: total)')
     parser.add_argument('--kind', help='Compatibility alias for --model')
@@ -394,7 +397,7 @@ def main():
     parser.add_argument('--orbital-phase-deg', '--phase', type=float, default=0.)
     parser.add_argument('--epoch')
     parser.add_argument('--min-elv', '--elv-min', type=float, default=30.)
-    parser.add_argument('--band', choices=BANDS, default='VIS')
+    parser.add_argument('--band', choices=MENU_BANDS, default='VIS')
     parser.add_argument('--coords', choices=COORD_SYSTEMS, default='equatorial')
     parser.add_argument('--nside', type=int, default=128)
     parser.add_argument('--data-dir', type=Path, default=DEFAULT_DATA)

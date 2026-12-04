@@ -7,19 +7,21 @@ No Earthshine, HST correction, filter leakage or orbit duty-cycle integration.
 from __future__ import annotations
 import numpy as np
 
-BAND_EDGES_NM = {'UV1': (200.,400.), 'UV2': (250.,400.),
+BAND_EDGES_NM = {'NUV': (200.,400.), 'UV2': (250.,400.),
                  'UV3': (300.,400.), 'VIS': (400.,700.)}
-DEFAULTS = dict(f_sys=.0005, exposure_hours=10., bin_side=5, snr=3.,
+BAND_ALIASES = {'UV1': 'NUV'}   # former name of the 200-400 nm band
+DEFAULTS = dict(f_sys=.0001, exposure_hours=10., bin_side=5, snr=3.,
                 diameter_cm=30., pixel_scale_arcsec=1.96, read_noise_e=1.,
                 dark_current_e_s=.05, n_reads=1, throughput=None)
 
 def parameters(band='VIS', **options):
     """Validate instrument settings; f_sys is a fraction, not a percentage."""
+    band = BAND_ALIASES.get(band, band)
     if band not in BAND_EDGES_NM: raise ValueError('Unknown sensitivity band')
     unknown = set(options)-set(DEFAULTS)
     if unknown: raise TypeError(f'Unknown sensitivity settings: {sorted(unknown)}')
     p = DEFAULTS | options
-    if p['throughput'] is None: p['throughput'] = .9 if band == 'VIS' else .5
+    if p['throughput'] is None: p['throughput'] = .6 if band == 'VIS' else .4
     for k,v in p.items():
         if isinstance(v, (bool, np.bool_)) or not np.isscalar(v) or not np.isfinite(v):
             raise ValueError(f'{k} must be finite and numeric')
@@ -48,7 +50,7 @@ def calculate_sensitivity(background_mjy_sr, band='VIS', **options):
     bg = np.asarray(background_mjy_sr, dtype=float)
     if np.any(np.isinf(bg)) or np.any(bg < 0):
         raise ValueError('Background must be nonnegative and finite, or NaN for masked pixels')
-    lo,hi = BAND_EDGES_NM[band]
+    lo,hi = BAND_EDGES_NM[BAND_ALIASES.get(band, band)]
     area = np.pi*(p['diameter_cm']/2)**2
     # 1 MJy/sr = 1e-17 erg s^-1 cm^-2 Hz^-1 sr^-1; integrate dnu/nu.
     rate_per_mjy = (1e-17 / 6.62607015e-27 * np.log(hi/lo) * area

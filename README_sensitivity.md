@@ -10,7 +10,7 @@ magnitude. Python and the web page use the same Gaussian CCD equation.
 
 | Item | Python parameter | Default |
 |---|---|---:|
-| Fractional background systematic | `f_sys` | **0.0005 = 0.05%** |
+| Fractional background systematic | `f_sys` | **0.0001 = 0.01%** |
 | Effective accumulated exposure | `exposure_hours` | **10 h** |
 | Side of the spatial bin | `bin_side` | **5 (5×5 pixels)** |
 | Detection S/N | `snr` | 3 |
@@ -19,7 +19,7 @@ magnitude. Python and the web page use the same Gaussian CCD equation.
 | Detector pixel scale | `pixel_scale_arcsec` | 1.96″ |
 | Read noise | `read_noise_e` | 1 e⁻ per pixel per read |
 | Dark current | `dark_current_e_s` | 0.05 e⁻ per pixel per second |
-| Constant in-band efficiency | `throughput` / `--throughput` | UV1/UV2/UV3: 0.5, VIS: 0.9 |
+| Constant in-band efficiency | `throughput` / `--throughput` | NUV (and UV2/UV3): 0.4, VIS: 0.6 |
 
 The exposure time is the **effective accumulated exposure** given by the user.
 The background at the specified UTC and orbit position is assumed to persist
@@ -36,7 +36,7 @@ contributes RN² per read, so the read-noise variance is N · n_reads · RN².
 On-chip binning (one read of the summed charge) would contribute RN² once per
 read and give a slightly deeper limit. With the defaults the sky counts are
 10⁴–10⁶ e⁻ in the bin, so the difference is below 0.001 mag for exposures of
-1 h or more (about 0.002 mag for UV1 at 0.005 MJy/sr with 36 reads); it
+1 h or more (about 0.002 mag for NUV at 0.005 MJy/sr with 36 reads); it
 matters only for very dark backgrounds, very short exposures or hundreds of
 readouts.
 
@@ -44,8 +44,9 @@ The default single readout follows the reference notebook. For a stack of
 several exposures, set `n_reads` to the actual number of readouts. The total
 exposure time and the number of readouts are independent inputs.
 
-The 50% efficiency for UV3 extends the notebook's UV efficiency in the same
-way; it is an assumption. Out-of-band leakage is 0%, and no separate optical
+The default efficiencies, NUV 40% (also used for the API bands UV2/UV3) and
+VIS 60%, are assumptions; the reference notebook used 50% (UV) and 90% (VIS).
+Out-of-band leakage is 0%, and no separate optical
 loss, central obstruction or PSF aperture correction is applied. Interpret
 `throughput` as the effective detection efficiency including QE.
 
@@ -61,10 +62,10 @@ Open `http://localhost:8000/docs/` and choose the **Sensitivity** entry
 as the model (the web interface is in Korean). Besides the date, band,
 coordinates, orbit, height, phase and ELV, you can change `f_sys (%)`, the
 exposure time, the bin side, the S/N, the number of readouts and the in-band
-efficiency. The web input **0.05 means 0.05%**, the same as the Python input
-**0.0005**. The efficiency is entered in percent in 1% steps, separately for the
-UV bands (`UV 효율 (%)`, default 50, used for UV1/UV2/UV3) and VIS
-(`VIS 효율 (%)`, default 90); 37 on the web equals `throughput=0.37` in Python.
+efficiency. The web input **0.01 means 0.01%**, the same as the Python input
+**0.0001**. The efficiency is entered in percent in 1% steps, separately for
+NUV (`NUV 효율 (%)`, default 40) and VIS (`VIS 효율 (%)`, default 60); 37 on
+the web equals `throughput=0.37` in Python.
 The aperture, pixel scale, read noise and dark current use the defaults in the
 table above on the web page.
 
@@ -91,7 +92,7 @@ from sdrift_sky import SkyModel
 sky = SkyModel()
 settings = dict(
     model="sensitivity", band="VIS",
-    f_sys=0.0005, exposure_hours=10, bin_side=5, snr=3, n_reads=1,
+    f_sys=0.0001, exposure_hours=10, bin_side=5, snr=3, n_reads=1,
     height=650, orbit="noon-midnight", orbital_phase_deg=90,
     min_elv_deg=30, sun_separation=90, moon_separation=60,
 )
@@ -138,7 +139,7 @@ from sensitivity import calculate_sensitivity
 
 r = calculate_sensitivity(
     background_mjy_sr=0.2, band="VIS",
-    f_sys=0.0005, exposure_hours=10, bin_side=5,
+    f_sys=0.0001, exposure_hours=10, bin_side=5,
 )
 print(r["limiting_ab_mag_arcsec2"])
 print(r["sky_counts_e"], r["source_counts_e"])
@@ -156,7 +157,7 @@ python3 sdrift_sky.py \
   --model sensitivity --band VIS --date 2026-10-17T00:00:00Z \
   --orbit noon-midnight --phase 90 --height 650 --min-elv 30 \
   --sun-separation 90 --moon-separation 60 \
-  --f-sys 0.0005 --exposure-hours 10 --bin-side 5 --snr 3 --n-reads 1 \
+  --f-sys 0.0001 --exposure-hours 10 --bin-side 5 --snr 3 --n-reads 1 \
   --nside 128 --fits sensitivity_VIS.fits.gz --png sensitivity_VIS.png
 
 python3 sdrift_sky.py \
@@ -258,7 +259,7 @@ The first two FITS columns are `LIMIT_AB_MAG_ARCSEC2` and `LIMIT_MJY_SR`;
 `BACKGROUND_MJY_SR`, `SKY_COUNTS_E` and `SOURCE_COUNTS_E` are stored
 separately. The background components and the geometry/validity flags are kept.
 The Python and web files keep their own geometry column layouts, so read
-columns by name, not by number. The header records `FSYS` (a fraction, 0.0005),
+columns by name, not by number. The header records `FSYS` (a fraction, 0.0001),
 `EXPHOURS` (hours), `BINSIDE`, `SNR`, `NREADS`, `DIAMCM`, `PIXSCALE`, `RN_E`,
 `DARK_E_S`, `THRUPUT`, `NOISEMOD=GAUSSIAN`, `EXPMODE=USABLE_FIXED_SKY` and
 `LEAKAGE=0`.

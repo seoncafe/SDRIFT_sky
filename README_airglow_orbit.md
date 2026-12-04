@@ -167,8 +167,8 @@ python3 airglow_orbit.py --model airglow --date 2026-10-17T00:00:00Z \
 
 # Noon-midnight, midnight side; save a PDF or use --show for a window
 python3 airglow_orbit.py --model airglow --date 2026-10-17T00:00:00Z \
-  --orbit noon-midnight --orbital-phase-deg 90 --height 650 --band UV3 \
-  --pdf airglow_UV3_nside128_20261017_noon-midnight.pdf
+  --orbit noon-midnight --orbital-phase-deg 90 --height 650 --band NUV \
+  --pdf airglow_NUV_nside128_20261017_noon-midnight.pdf
 
 # Phase evolved from the epoch, single RA/DEC query
 python3 airglow_orbit.py --model airglow --date 2026-10-17T00:10:00Z \
@@ -219,8 +219,8 @@ includes PHOTON_RADIANCE, SUNLIT_RADIANCE, and PHOTO_CUTOFF); see
 
 ## Scope of the emission model
 
-UV1 = 200–400, UV2 = 250–400, UV3 = 300–400, VIS = 400–700 nm, with a constant
-photon-counting throughput. Emission rates are interpolated in altitude and in
+NUV = 200–400 nm and VIS = 400–700 nm (UV2 = 250–400 and UV3 = 300–400 nm in
+the Python API), with a constant photon-counting throughput. Emission rates are interpolated in altitude and in
 **the local SZA at each integration point**, Earth's shadow is tested at each
 point, and the midpoint integral uses 2 km steps. A given satellite SZA does not
 mean that the atmosphere along the line of sight has the same SZA. The band-mean

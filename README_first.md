@@ -9,7 +9,7 @@ the folder. It explains how to build the Zodiacal/DGL reference FITS files,
 the GLOW/PALACE emission-rate tables, the optional LOS LUTs, the final maps
 and the data shared by the web and Python interfaces. Section 9.1 also explains
 how to compute sensitivity maps from the three background components, using
-the default f_sys = 0.05%, usable exposure = 10 hours and 5×5 pixel binning.
+the default f_sys = 0.01%, usable exposure = 10 hours and 5×5 pixel binning.
 
 Copy the received folder to a new working location and run everything from its
 root. The current folder already contains all original model code and DGL
@@ -62,6 +62,11 @@ produce a map.
 | UV2 | 250–400 nm |
 | UV3 | 300–400 nm |
 | VIS | 400–700 nm |
+
+The source templates and tables keep these names. In `docs/data/manifest.json`
+and in the Python, CLI, GUI and web interfaces the 200–400 nm band is called
+**NUV** (`UV1` is still accepted by the Python API). The menus, the CLI and the
+GUI offer NUV and VIS; UV2 and UV3 remain available through the Python API.
 
 All bands assume constant throughput and photon-counting AB magnitudes.
 The Zodiacal/DGL reference maps are RING HEALPix, NSIDE=128, equatorial
@@ -850,20 +855,19 @@ It applies no HST correction or Earthshine contribution.
 
 | Setting | Python / CLI | Default |
 |---|---|---|
-| Sky systematic fraction | `f_sys` / `--f-sys` | **0.0005 = 0.05%** |
+| Sky systematic fraction | `f_sys` / `--f-sys` | **0.0001 = 0.01%** |
 | Usable accumulated exposure | `exposure_hours` / `--exposure-hours` | **10 h** |
 | Binning side length | `bin_side` / `--bin-side` | **5**, i.e. 5×5 detector pixels |
 | Detection S/N | `snr` / `--snr` | 3 |
 | Readout count | `n_reads` / `--n-reads` | 1 |
-| In-band efficiency | `throughput` / `--throughput` | UV1/UV2/UV3: 0.5, VIS: 0.9 |
+| In-band efficiency | `throughput` / `--throughput` | NUV (and UV2/UV3): 0.4, VIS: 0.6 |
 
 The instrument defaults from the reference notebook are diameter 30 cm,
 detector pixel size 1.96″, read noise 1 e⁻/pixel/read, dark current
-0.05 e⁻/pixel/s, and constant effective efficiency 50% for UV1/UV2/UV3 and
-90% for VIS, with zero out-of-band leakage. The UV3 efficiency extends the UV
-assumption of the notebook. The efficiency can be changed with `throughput` /
-`--throughput` (a fraction) and on the web in 1% steps (`UV 효율 (%)` for
-UV1–UV3, `VIS 효율 (%)` for VIS). A 5×5 bin covers **9.8″×9.8″**. Binning is independent
+0.05 e⁻/pixel/s, and constant effective efficiency 40% for NUV (also used for
+UV2/UV3) and 60% for VIS, with zero out-of-band leakage. The efficiency can be
+changed with `throughput` / `--throughput` (a fraction) and on the web in 1%
+steps (`NUV 효율 (%)`, `VIS 효율 (%)`). A 5×5 bin covers **9.8″×9.8″**. Binning is independent
 of HEALPix NSIDE. For multiple accumulated exposures, set `n_reads` to the actual
 readout count; the default of one follows the notebook assumption.
 
@@ -888,13 +892,13 @@ mkdir -p output/fits/maps output/pdf/maps
 python3 sdrift_sky.py --model sensitivity --band VIS \
   --date 2026-10-19T00:00:00Z --orbit dawn-dusk --height 650 \
   --orbital-phase-deg 0 --min-elv 30 --sun-separation 90 --moon-separation 60 \
-  --f-sys 0.0005 --exposure-hours 10 --bin-side 5 --snr 3 --n-reads 1 \
+  --f-sys 0.0001 --exposure-hours 10 --bin-side 5 --snr 3 --n-reads 1 \
   --nside 128 --contour-step 0.2 \
   --fits output/fits/maps/sensitivity_VIS_nside128_20261019.fits.gz \
   --pdf output/pdf/maps/sensitivity_VIS_nside128_20261019.pdf
 ```
 
-Use any of `UV1`, `UV2`, `UV3`, `VIS`, and add `--coords galactic` for Galactic
+Use `NUV` or `VIS`, and add `--coords galactic` for Galactic
 coordinates. The Python API uses the same settings:
 
 ```python
@@ -903,7 +907,7 @@ from sdrift_sky import SkyModel
 sky = SkyModel()
 r = sky.sky_map(
     "2026-10-19T00:00:00Z", nside=128, model="sensitivity", band="VIS",
-    f_sys=0.0005, exposure_hours=10, bin_side=5, snr=3, n_reads=1,
+    f_sys=0.0001, exposure_hours=10, bin_side=5, snr=3, n_reads=1,
     orbit="dawn-dusk", height=650, orbital_phase_deg=0, min_elv_deg=30,
     sun_separation=90, moon_separation=60,
 )
@@ -920,8 +924,8 @@ intensities and geometry flags. Headers record `FSYS`, `EXPHOURS`, `BINSIDE`,
 `SNR`, `NREADS` and the instrument settings. Read by column name, not number.
 
 For the web server above, select **Sensitivity · 한계 표면밝기** in the model
-selector. The web `f_sys (%)` field uses **0.05**, equivalent to Python
-`f_sys=0.0005`. Change exposure, binning, S/N, readout count or efficiency to recompute;
+selector. The web `f_sys (%)` field uses **0.01**, equivalent to Python
+`f_sys=0.0001`. Change exposure, binning, S/N, readout count or efficiency to recompute;
 FITS.gz, PDF/print, PNG, Sun/Moon positions, separation boundaries and contours
 are available as for the other maps. This option is in the web interface and
 Python API/CLI, not the older desktop GUI.
@@ -981,7 +985,7 @@ for band in ["UV1", "UV2", "UV3", "VIS"]:
                 assert np.all(values >= 0)
 
 manifest = json.loads((root / "docs/data/manifest.json").read_text())
-assert set(manifest["bands"]) == {"UV1", "UV2", "UV3", "VIS"}
+assert set(manifest["bands"]) == {"NUV", "UV2", "UV3", "VIS"}
 assert "dgl" in manifest
 assert set(manifest["airglow"]) == {"glow", "combined"}
 assert manifest["lunar"]["units"] == "km"
@@ -1171,7 +1175,7 @@ if [ "$SDRIFT_BUILD_LOS_LUT" = 1 ]; then
 fi
 
 for orbit in dawn-dusk noon-midnight; do
-    for band in UV1 UV2 UV3 VIS; do
+    for band in NUV VIS; do
         stem="total_${band}_nside128_20261019_${orbit}"
         run_step "14_${stem}" python3 sdrift_sky.py \
             --model total --airglow-model combined --date 2026-10-19T00:00:00Z \
@@ -1184,7 +1188,7 @@ for orbit in dawn-dusk noon-midnight; do
             --model sensitivity --airglow-model combined --date 2026-10-19T00:00:00Z \
             --orbit "$orbit" --height 650 --orbital-phase-deg 0 --band "$band" \
             --min-elv 30 --sun-separation 90 --moon-separation 60 \
-            --f-sys 0.0005 --exposure-hours 10 --bin-side 5 --snr 3 --n-reads 1 \
+            --f-sys 0.0001 --exposure-hours 10 --bin-side 5 --snr 3 --n-reads 1 \
             --nside 128 --contour-step 0.2 --engine numpy \
             --fits "output/fits/maps/${stem}.fits.gz" --pdf "output/pdf/maps/${stem}.pdf"
     done

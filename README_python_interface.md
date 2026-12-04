@@ -143,7 +143,7 @@ used. The GUI disables the airglow selection in these modes.
 |---|---|---|
 | `model` | `"total"` | one of the five sky modes above |
 | `airglow_model` | `"combined"` | `combined`, `glow` |
-| `band` | `"VIS"` | `UV1`, `UV2`, `UV3`, `VIS` |
+| `band` | `"VIS"` | `NUV`, `VIS`; also `UV2`, `UV3`, and `UV1` as the former name of `NUV` |
 | `orbit` | `"dawn-dusk"` | `dawn-dusk`, `noon-midnight` |
 | `height` | `650.0` | km; `0 < height < 1500` |
 | `orbital_phase_deg` | `0.0` | phase from the northernmost point, degrees; taken modulo 360° |
@@ -165,9 +165,9 @@ constructing `SkyModel()`.
 
 | Band | Wavelength range |
 |---|---|
-| `UV1` | 200–400 nm = 0.2–0.4 μm |
-| `UV2` | 250–400 nm = 0.25–0.4 μm |
-| `UV3` | 300–400 nm = 0.3–0.4 μm |
+| `NUV` | 200–400 nm = 0.2–0.4 μm |
+| `UV2` | 250–400 nm = 0.25–0.4 μm (Python API only) |
+| `UV3` | 300–400 nm = 0.3–0.4 μm (Python API only) |
 | `VIS` | 400–700 nm = 0.4–0.7 μm |
 
 All bands assume a constant photon-counting throughput.
@@ -777,7 +777,7 @@ given date the harmonics are combined at L and the map is sampled in the
 rotated frame. This includes the annual variation due to Earth's position
 relative to the tilted, offset dust cloud and to the Earth-Sun distance. Below
 0.25 μm the SKYSURF albedo and phase-function fits are extrapolations of the
-model calibration (this affects the 0.20–0.25 μm part of UV1).
+model calibration (this affects the 0.20–0.25 μm part of NUV).
 
 DGL uses the C2022_all correlation spectrum and the self-absorption correction
 assumptions; the extension to short UV wavelengths is an assumption, not an
@@ -801,8 +801,8 @@ Further reading:
 ## Sensitivity map (added 2026-10-20)
 
 `model="sensitivity"` computes the limiting surface brightness against the sum
-of the three background components. The defaults are `f_sys=0.0005` (0.05%),
+of the three background components. The defaults are `f_sys=0.0001` (0.01%),
 `exposure_hours=10`, `bin_side=5` (5×5 pixels, software binning), `snr=3`,
-`n_reads=1` and `throughput` 0.5 for UV1/UV2/UV3 and 0.9 for VIS. See [README_sensitivity.md](README_sensitivity.md) for usage,
+`n_reads=1` and `throughput` 0.4 for NUV (and UV2/UV3) and 0.6 for VIS. See [README_sensitivity.md](README_sensitivity.md) for usage,
 equations, the range of validity and the FITS layout. It is available in the
 Python API, the CLI and the web page.
