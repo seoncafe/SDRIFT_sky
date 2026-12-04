@@ -75,8 +75,10 @@ orbit and phase 0° from the northernmost point; the angles and orbit settings
 can be changed. No limit is shown for directions occulted by Earth or excluded
 by the avoidance or ELV conditions.
 
-**Outside the airglow model support, the partial value is shown and hatched,
-as in the existing total-sky map.** The limit there can be optimistic because
+**Outside the airglow model support, the partial value is shown, as in the
+existing total-sky map; it is hatched only when the partial-airglow option is
+selected** ("Airglow 부분 계산 빗금" on the web, `show_partial=True` or
+`--show-partial` in Python). The limit there can be optimistic because
 part of the airglow is missing. FITS files store the model validity separately.
 Sun/Moon positions and avoidance boundaries, the ELV boundary, the contour step
 (default 0.2 mag), and FITS.gz and PNG/PDF export work as for the other maps.
@@ -240,6 +242,15 @@ The limitations of the background models carry over to the sensitivity:
 selected airglow components, no UV absorption, the night-layer assumptions, the
 DGL UV extension, and so on. The map is not an exposure-schedule prediction
 that follows the satellite motion.
+
+## Related material (development folder only)
+
+- `notebooks/uv_filter_background_counts.ipynb`: background-only electrons in a
+  5×5 bin for flat UV filters 200–300, 200–350 and 200–400 nm and exposures of
+  1–50 h, recomputing the three components for these band edges.
+- `docs/sky_systematic_noise_memo.tex` (PDF next to it): what `f_sys`
+  multiplies, why the detector terms are not multiplied by it, and the effect of
+  a residual dark-current systematic on the UV and VIS limits.
 
 ## FITS and validation
 

@@ -1,6 +1,6 @@
 # Rebuilding the S-DRIFT Dataset from Scratch
 
-Last updated: 2026-10-20.
+Last updated: 2026-12-04.
 
 This document is the **handover procedure for a new user who has received the
 full development folder and wants to regenerate the dataset for every band
@@ -877,9 +877,10 @@ The current defaults are Sun separation ≥90°, Moon separation ≥60°, minimu
 ELV 30°, H=650 km, dawn-dusk and north-referenced phase 0°. The separation
 angles, ELV and orbit parameters remain adjustable. Directions rejected by
 avoidance, ELV or Earth occultation are NaN. As in the other maps, sightlines
-outside airglow model support **retain their partial calculation and are
-hatched**, rather than being removed. Check `model_valid` or `valid` when
-selecting samples for analysis; missing emission can make the partial
+outside airglow model support **retain their partial calculation**, rather than
+being removed; they are hatched only when the partial-airglow option is selected
+(`show_partial=True`, `--show-partial`, or "Airglow 부분 계산 빗금" on the web).
+Check `model_valid` or `valid` when selecting samples for analysis; missing emission can make the partial
 sensitivity optimistic.
 
 ```bash

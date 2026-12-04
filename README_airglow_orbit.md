@@ -72,9 +72,11 @@ and the pointer readout shows ELV and the zenith angle.
 Python and the web show the Sun and the Moon; the Sun boundary is a red dashed
 line and the Moon boundary an orange dashed line. The avoidance angles can be
 changed or turned off. The zenith is shown in blue. Directions outside the
-avoidance/ELV conditions are pale gray, Earth occultation is gray, and outside
-the model range or beyond the photoelectron cutoff is hatched. Hatched
-brightness is a partial result.
+avoidance/ELV conditions are pale gray and Earth occultation is gray. Directions
+outside the model range or beyond the photoelectron cutoff hold a partial result;
+by default they are drawn like the rest of the map. With `show_partial=True`,
+`--show-partial`, the GUI checkbox "Hatch partial airglow" or the web option
+"Airglow 부분 계산 빗금" they are hatched and left out of the contours.
 
 The Moon direction is the one seen from the satellite (parallax up to about
 1.1° in LEO), so Moon avoidance and the Moon marker use that direction. The Sun
@@ -260,8 +262,8 @@ longitude and rotated with the Sun), the DGL is fixed in RA/DEC, and the airglow
 is integrated along the lines of sight of the selected orbit.
 
 All three components use the same Sun/Moon avoidance, minimum ELV, and Earth
-occultation. Directions where the airglow model is incomplete are also hatched
-in the summed map. The FITS column INTENSITY_MJY_SR holds the total, and
+occultation. Directions where the airglow model is incomplete are hatched in the
+summed map when the partial-airglow option is selected. The FITS column INTENSITY_MJY_SR holds the total, and
 ZODIACAL_MJY_SR, DGL_MJY_SR, AIRGLOW_MJY_SR, and AIRGLOW_PHOTON_RADIANCE hold
 the components. The API `flux` is in MJy/sr in every mode. The airglow photon
 unit is photons/s/cm²/sr, and `airglow_photon_radiance` keeps the airglow photon

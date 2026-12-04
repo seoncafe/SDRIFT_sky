@@ -242,10 +242,11 @@ PALACE applies the Paranal nighttime column inside Earth's whole shadow and
 assumes an altitude distribution. The GLOW background is F10.7 = 100, Ap = 4;
 for each SZA χ it is the mean over four seasons and the two local solar times
 12 h ∓ χ/15 h (equinox, equator relation). It is not a global observed
-climatology. Gray marks Earth occultation; hatching marks directions where the
-model is incomplete because of the minimum supported altitude or the GLOW
-photoelectron cutoff (SZA ≥ 1.85 rad). Zero radiance is +∞ mag and is excluded
-from the finite color range and contours.
+climatology. Gray marks Earth occultation. With the option "Airglow 부분 계산
+빗금", hatching marks directions where the model is incomplete because of the
+minimum supported altitude or the GLOW photoelectron cutoff (SZA ≥ 1.85 rad);
+without it these directions are drawn like the rest of the map. Zero radiance
+is +∞ mag and is excluded from the finite color range and contours.
 
 Sources, components, inputs, and SHA-256 hashes are in `docs/data/manifest.json`.
 PALACE: https://gmd.copernicus.org/articles/18/4353/2025/ (CC BY 4.0).
@@ -291,4 +292,5 @@ conditions to the brightness of the selected components.
 
 [Equations and Python/web usage](README_sensitivity.md): limiting surface
 brightness against the three background components. Defaults: f_sys = 0.05%,
-10 h effective accumulated exposure, 5×5 software binning, 3σ.
+10 h effective accumulated exposure, 5×5 software binning, 3σ, in-band efficiency
+UV 50% / VIS 90% (adjustable in 1% steps).

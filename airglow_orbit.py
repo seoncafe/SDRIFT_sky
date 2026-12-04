@@ -322,12 +322,14 @@ class _OrbitModel(BackgroundModel):
         hp.write_map(str(path), [r[k] for k in keys], column_names=names, column_units=units, dtype=np.float32,
                      coord='G' if r.get('coords')=='galactic' else 'C', overwrite=True, extra_header=headers)
 
-    def plot(self, r, contour_step=.2, figure=None):
+    def plot(self, r, contour_step=.2, figure=None, show_partial=False):
         import matplotlib.pyplot as plt
         with plt.rc_context({'text.usetex': False, 'font.family': 'DejaVu Sans'}):
-            return self._plot(r, contour_step, figure)
+            return self._plot(r, contour_step, figure, show_partial)
 
-    def _plot(self, r, contour_step=.2, figure=None):
+    def _plot(self, r, contour_step=.2, figure=None, show_partial=False):
+        # show_partial: hatch directions with partial airglow and keep contours out of them;
+        # otherwise the partial values are drawn like the rest of the map.
         import matplotlib.pyplot as plt
         if not any(np.isclose(contour_step, i/10) for i in range(1, 11)): raise ValueError('Contour step must be 0.1 ... 1.0')
         fig = figure if figure is not None else plt.figure(figsize=(13, 7.5))
@@ -342,11 +344,12 @@ class _OrbitModel(BackgroundModel):
         im = ax.pcolormesh(x, y, np.ma.masked_invalid(mag), shading='auto', cmap=cmap, vmin=lo, vmax=hi, rasterized=True)
         earth = r['earth'][ids] & r['view'][ids]
         ax.contourf(xx, yy, earth, levels=[.5, 1.5], colors=['#aeb5be'])
-        unsupported = r['view'][ids] & ~r['earth'][ids] & ~r['valid'][ids]
-        ax.contourf(xx, yy, unsupported, levels=[.5, 1.5], colors='none', hatches=['///'])
+        if show_partial:
+            unsupported = r['view'][ids] & ~r['earth'][ids] & ~r['valid'][ids]
+            ax.contourf(xx, yy, unsupported, levels=[.5, 1.5], colors='none', hatches=['///'])
         levels = np.round(np.arange(np.floor((lo+1e-9)/contour_step)+1, np.ceil((hi-1e-9)/contour_step))*contour_step, 1)
         if len(finite) and len(levels):
-            good = np.ma.masked_where(~r['valid'][ids] | ~np.isfinite(mag), mag)
+            good = np.ma.masked_where((~r['valid'][ids] if show_partial else False) | ~np.isfinite(mag), mag)
             if good.count():
                 cs = ax.contour(xx, yy, good, levels=levels, colors='black', linewidths=np.linspace(.6, 2.2, len(levels)), alpha=.65)
                 ax.clabel(cs, fmt='%.1f', fontsize=8)
@@ -372,7 +375,7 @@ class _OrbitModel(BackgroundModel):
                      f"{r['orbit']} | H={r['height']:g} km | φ={r['state']['orbital_phase_deg']:.1f}° | SZA={r['state']['sza']:.1f}° | ELV ≥ {r['min_elv_deg']:g}°", fontsize=11)
         fig.colorbar(im, ax=ax, orientation='horizontal', fraction=.045, pad=.12, label='AB mag / arcsec²')
         model_note='Circular sun-synchronous orbit (J2); mean emission table; no UV absorption or twilight history' if r['kind'] in ('airglow','total') else 'Circular sun-synchronous orbit (J2); zodiacal light varies with date; DGL stays fixed in the equatorial sky'
-        fig.text(.5,.025, f"Sun separation ≥ {r['sun_separation']:g}° ({'on' if r['sun_avoidance'] else 'off'}); Moon ≥ {r['moon_separation']:g}° ({'on' if r['moon_avoidance'] else 'off'}) | ELV ≥ {r['min_elv_deg']:g}° | Gray: Earth; hatch: partial model; pale: excluded\n{model_note}", ha='center', fontsize=8)
+        fig.text(.5,.025, f"Sun separation ≥ {r['sun_separation']:g}° ({'on' if r['sun_avoidance'] else 'off'}); Moon ≥ {r['moon_separation']:g}° ({'on' if r['moon_avoidance'] else 'off'}) | ELV ≥ {r['min_elv_deg']:g}° | Gray: Earth; {'hatch: partial model; ' if show_partial else ''}pale: excluded\n{model_note}", ha='center', fontsize=8)
         return fig
 
 

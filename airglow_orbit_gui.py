@@ -52,6 +52,8 @@ class Viewer:
         entry(f,'moon_separation','Min separation (deg)','60',width=6)
         combo=entry(f,'contour','Contour (mag)','0.2',tuple(f'{i/10:.1f}' for i in range(1,11)),5)
         combo.bind('<<ComboboxSelected>>',lambda _:self.draw())
+        self.partial=tk.BooleanVar(value=bool((initial or {}).get('show_partial',False)))
+        ttk.Checkbutton(f,text='Hatch partial airglow',variable=self.partial,command=self.draw).pack(side='left',padx=5)
         f=row(); self.button=ttk.Button(f,text='Calculate map',command=self.update);self.button.pack(side='left')
         self.save_buttons=[]
         for kind in ['pdf','png','fits.gz']:
@@ -134,7 +136,7 @@ class Viewer:
 
     def draw(self):
         if self.result is None:return
-        self.sky.plot(self.result,contour_step=float(self.vars['contour'].get()),figure=self.figure);self.canvas.draw()
+        self.sky.plot(self.result,contour_step=float(self.vars['contour'].get()),figure=self.figure,show_partial=self.partial.get());self.canvas.draw()
 
     def cursor(self,event):
         if self.result is None or event.inaxes is not self.figure.axes[0] or event.xdata is None:return

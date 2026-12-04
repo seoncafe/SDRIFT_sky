@@ -476,7 +476,7 @@ or `save_fits()`. Use `sky_map()` for all-sky output.
 
 ## 9. Plotting and saving
 
-### 9.1 `plot(result, target=None, contour_step=0.2, figure=None)`
+### 9.1 `plot(result, target=None, contour_step=0.2, figure=None, show_partial=False)`
 
 Takes a `sky_map()` result and returns a Matplotlib `Figure`.
 
@@ -496,7 +496,9 @@ The color range is set from the valid brightness range; larger magnitudes are
 darker. The Sun is a red star with a red dashed boundary, the Moon a yellow/orange
 circle with an orange dashed boundary, the minimum ELV a green dashed line, and
 the zenith a blue dot. Gray is Earth occultation, pale areas are excluded
-directions, and hatching marks directions where the airglow result is partial.
+directions. With `show_partial=True` (CLI `--show-partial`), hatching marks
+directions where the airglow result is partial and the contours skip them; by
+default these directions are drawn like the rest of the map.
 
 ### 9.2 `save_fits(result, filename)`
 
@@ -637,6 +639,8 @@ python3 sdrift_sky.py --model airglow --airglow-model glow \
 | `--engine` | `engine` |
 | `--data-dir` | `data_dir` of the constructor |
 | `--contour-step` | `contour_step` of `plot()`; default 0.2 |
+| `--show-partial` | `show_partial=True` of `plot()`: hatch partial airglow |
+| `--f-sys`, `--exposure-hours`, `--bin-side`, `--snr`, `--n-reads`, `--throughput` | sensitivity settings of the same name (`--model sensitivity`) |
 | `--show` | open a map window |
 | `--png`, `--pdf`, `--fits` | output paths |
 | `--json` | save the single-direction dict; needs `--ra`, `--dec` |
@@ -672,12 +676,13 @@ python3 sdrift_sky.py --gui --model dgl --coords galactic \
 | Evolve phase from epoch / Phase epoch UTC | advance the phase from a reference time |
 | Sun/Moon avoidance / Min separation (deg) | avoidance switches and angles |
 | Contour (mag) | contour step |
+| Hatch partial airglow | hatch directions with a partial airglow result (`show_partial`) |
 | Calculate map | compute the map with the current inputs |
 | Save PDF / PNG / FITS.GZ | save the current result |
 
 Changing Map or Coordinates, or pressing a time button, triggers a new
 calculation. After editing other fields, press **Calculate map**. Changing the
-contour step redraws the existing result. Moving the pointer over the map shows
+contour step or the hatch checkbox redraws the existing result. Moving the pointer over the map shows
 coordinates in the selected system, brightness, zenith angle, and ELV; the
 status line shows φ and the satellite SZA. Calculations run in a worker thread;
 the first Numba compilation can take longer. `--ra` and `--dec` are CLI query
@@ -753,7 +758,7 @@ the north-referenced φ is `(u − 90°) mod 360°`.
 | NaN brightness | `visible`, ELV, Sun/Moon separation, Earth occultation |
 | Infinite brightness | computed intensity is 0 |
 | Entire map empty | overlap of the observable region at this phase with the ELV and avoidance limits |
-| Hatching | airglow support range or photoelectron cutoff; not an observing restriction |
+| Hatching | shown only with `show_partial=True`; airglow support range or photoelectron cutoff, not an observing restriction |
 | GUI does not open | graphical desktop, Tkinter, Matplotlib backend |
 | Numba errors | Python/NumPy/Numba compatibility; use `engine="numpy"` or `--engine numpy` |
 | Column numbers differ from older files | check `APIVER`, column names and units |
@@ -797,7 +802,7 @@ Further reading:
 
 `model="sensitivity"` computes the limiting surface brightness against the sum
 of the three background components. The defaults are `f_sys=0.0005` (0.05%),
-`exposure_hours=10`, `bin_side=5` (5×5 pixels, software binning), `snr=3` and
-`n_reads=1`. See [README_sensitivity.md](README_sensitivity.md) for usage,
+`exposure_hours=10`, `bin_side=5` (5×5 pixels, software binning), `snr=3`,
+`n_reads=1` and `throughput` 0.5 for UV1/UV2/UV3 and 0.9 for VIS. See [README_sensitivity.md](README_sensitivity.md) for usage,
 equations, the range of validity and the FITS layout. It is available in the
 Python API, the CLI and the web page.

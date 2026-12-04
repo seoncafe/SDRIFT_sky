@@ -312,13 +312,13 @@ class SkyModel:
         r['nside'] = nside
         return r
 
-    def plot(self, result, target=None, contour_step=.2, figure=None):
+    def plot(self, result, target=None, contour_step=.2, figure=None, show_partial=False):
         """Return a Matplotlib Figure in the result's coordinate system."""
         plot_raw = result['_engine_result'] | {'nside': result['nside']}
         if result['model'] == 'sensitivity':
             plot_raw = plot_raw | {'mag': result['mag'], 'valid': result['valid']}
         fig = self._engine.plot(plot_raw,
-                                contour_step=contour_step, figure=figure)
+                                contour_step=contour_step, figure=figure, show_partial=show_partial)
         if result['model'] == 'sensitivity':
             p = result['sensitivity']
             title = fig._suptitle.get_text().replace('Zodiacal + DGL + Airglow', 'Sensitivity')
@@ -404,6 +404,8 @@ def main():
     parser.add_argument('--no-sun-avoidance', action='store_true')
     parser.add_argument('--no-moon-avoidance', action='store_true')
     parser.add_argument('--contour-step', type=float, choices=[i/10 for i in range(1,11)], default=.2)
+    parser.add_argument('--show-partial', action='store_true',
+                        help='Hatch directions where the airglow model is partial')
     parser.add_argument('--ra', type=float); parser.add_argument('--dec', type=float)
     parser.add_argument('--show', action='store_true')
     for name in ['fits','pdf','png','json']: parser.add_argument('--'+name, type=Path)
@@ -427,7 +429,7 @@ def main():
         if args.gui:
             from airglow_orbit_gui import main as gui
             gui(args.data_dir, model=model, coords=args.coords, initial=options | {'date':args.date, 'nside':args.nside,
-                 'contour_step':args.contour_step})
+                 'contour_step':args.contour_step, 'show_partial':args.show_partial})
             return
         sky = SkyModel(args.data_dir)
         if (args.ra is None) != (args.dec is None): raise ValueError('Provide both --ra and --dec')
@@ -448,7 +450,8 @@ def main():
                 if not args.show:
                     import matplotlib
                     matplotlib.use('Agg')
-                fig=sky.plot(r,target=(args.ra,args.dec) if args.ra is not None else None,contour_step=args.contour_step)
+                fig=sky.plot(r,target=(args.ra,args.dec) if args.ra is not None else None,contour_step=args.contour_step,
+                         show_partial=args.show_partial)
                 for path in [args.pdf,args.png]:
                     if path:path.parent.mkdir(parents=True,exist_ok=True);fig.savefig(path,dpi=160)
                 import matplotlib.pyplot as plt

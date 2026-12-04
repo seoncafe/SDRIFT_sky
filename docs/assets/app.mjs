@@ -1,5 +1,5 @@
-import {sensitivityParameters} from './sensitivity.mjs?v=sensitivity-5';
-import {D,mod,inverseMoll,moll,vectorPixel,fitsMap,fromEquatorial,setUTCField,shiftUTCField,ssoElements} from './sky-core.mjs?v=sensitivity-5';
+import {sensitivityParameters} from './sensitivity.mjs?v=sensitivity-6';
+import {D,mod,inverseMoll,moll,vectorPixel,fitsMap,fromEquatorial,setUTCField,shiftUTCField,ssoElements} from './sky-core.mjs?v=sensitivity-6';
 const isAir=kind=>['airglow','total','sensitivity'].includes(kind);
 const $=id=>document.getElementById(id),canvas=$('map'),ctx=canvas.getContext('2d');
 let manifest,worker,result,savedRequest,date=new Date(),generation=0;
@@ -20,12 +20,12 @@ for(const id of ['kind','band','coords','nside','anti','elongation','moon-avoid'
 // Sun-synchronous inclination for the entered height (same J2 formula as the orbit model).
 function showInclination(){const H=Number($('height').value);let text='—';try{if(H>0&&H<1500)text=ssoElements(H).inclinationDeg.toFixed(2);}catch{}$('inclination').textContent=text;}
 $('height').addEventListener('input',showInclination);showInclination();
-for(const id of ['contour','contour-step'])$(id).onchange=()=>{if(result)draw();};$('calculate').onclick=calculate;
+for(const id of ['contour','contour-step','hatch'])$(id).onchange=()=>{if(result)draw();};$('calculate').onclick=calculate;
 // One long-lived worker keeps its decompressed, SHA-checked arrays; each request carries an id and
 // the worker abandons a request as soon as a newer id or a cancel message arrives.
 function idle(){$('cancel').disabled=true;$('progress').hidden=true;}
 function stop(){generation++;worker?.postMessage({cancel:true});idle();}
-function ensureWorker(){if(worker)return worker;worker=new Worker(new URL('./worker.mjs?v=sensitivity-5',import.meta.url),{type:'module'});worker.onerror=e=>{worker?.terminate();worker=null;generation++;idle();$('status').textContent='계산 실패: '+e.message;};return worker;}
+function ensureWorker(){if(worker)return worker;worker=new Worker(new URL('./worker.mjs?v=sensitivity-6',import.meta.url),{type:'module'});worker.onerror=e=>{worker?.terminate();worker=null;generation++;idle();$('status').textContent='계산 실패: '+e.message;};return worker;}
 $('cancel').onclick=()=>{clearTimeout(timer);stop();$('status').textContent='계산을 중지했습니다. 표시 중인 지도는 이전 결과입니다.';};
 function request(){const r={kind:$('kind').value,coords:$('coords').value,band:$('band').value,nside:Number($('nside').value),utc:date.toISOString(),anti:$('anti').checked,elongation:Number($('elongation').value),moonAvoid:$('moon-avoid').checked,moonAngle:Number($('moon-angle').value),height:Number($('height').value),orbit:$('orbit').value,orbitalPhaseDeg:Number($('phase').value),minElvDeg:Number($('min-elv').value),evolve:$('evolve').checked,epoch:$('epoch').value,model:$('model').value};
  if(r.kind==='sensitivity')r.sensitivity=sensitivityParameters(r.band,{f_sys:Number($('f-sys').value)/100,exposure_hours:Number($('exposure-hours').value),bin_side:Number($('bin-side').value),snr:Number($('snr').value),n_reads:Number($('n-reads').value),throughput:Number($(r.band==='VIS'?'vis-eff':'uv-eff').value)/100});
@@ -45,7 +45,7 @@ function draw(){$('cursor').textContent=`— mag at (${coordinateLabels()}) = (�
  if(r.kind==='sensitivity'){const p=r.sensitivity;$('map-title').textContent+=` | ${p.snr}σ · ${p.exposure_hours} h usable · f_sys=${100*p.f_sys}% · ${p.bin_side}×${p.bin_side} pixels · ${p.n_reads} reads · efficiency ${+(100*p.throughput).toFixed(4)}%`;}
  const finite=Array.from(result.mag).filter(Number.isFinite);let lo=Infinity,hi=-Infinity;for(const x of finite){lo=Math.min(lo,x);hi=Math.max(hi,x);}if(!finite.length){lo=18;hi=24;}lo=Math.floor(lo*2)/2;hi=Math.max(lo+.5,Math.ceil(hi*2)/2);scale={lo,hi};
  ctx.fillStyle='white';ctx.fillRect(0,0,canvas.width,canvas.height);const image=ctx.createImageData(area.w,area.h);
- for(let y=0;y<area.h;y++)for(let x=0;x<area.w;x++){const v=inverseMoll(2*(x+.5)/area.w-1,1-2*(y+.5)/area.h);if(!v)continue;const {mag,i}=sample(v);let rgb=Number.isFinite(mag)?color(mag,lo,hi):[245,245,245];if(result.earth?.[i]&&(!result.view||result.view[i]))rgb=[174,181,190];else if(result.valid&&(!result.view||result.view[i])&&!result.valid[i]&&(x+y)%12<2)rgb=[110,110,110];const p=(y*area.w+x)*4;image.data.set([...rgb,255],p);}ctx.putImageData(image,area.x,area.y);
+ for(let y=0;y<area.h;y++)for(let x=0;x<area.w;x++){const v=inverseMoll(2*(x+.5)/area.w-1,1-2*(y+.5)/area.h);if(!v)continue;const {mag,i}=sample(v);let rgb=Number.isFinite(mag)?color(mag,lo,hi):[245,245,245];if(result.earth?.[i]&&(!result.view||result.view[i]))rgb=[174,181,190];else if($('hatch').checked&&result.valid&&(!result.view||result.view[i])&&!result.valid[i]&&(x+y)%12<2)rgb=[110,110,110];const p=(y*area.w+x)*4;image.data.set([...rgb,255],p);}ctx.putImageData(image,area.x,area.y);
  ctx.strokeStyle='#ffffff60';ctx.lineWidth=1;
  function path(points){ctx.beginPath();let first=true;for(const [x,y]of points){const px=area.x+(x+1)*area.w/2,py=area.y+(1-y)*area.h/2;if(first){ctx.moveTo(px,py);first=false;}else ctx.lineTo(px,py);}ctx.stroke();}
  for(const dec of [-60,-30,0,30,60])path(Array.from({length:181},(_,i)=>moll((-180+i*2)*D,dec*D)));
@@ -84,7 +84,7 @@ function drawMoon(){
  if(r.moonAvoid)drawSeparation(v,r.moonAngle,'#b56d00');
  const [x,y]=project(v);ctx.beginPath();ctx.arc(x,y,6,0,2*Math.PI);ctx.fillStyle='#ffcf56';ctx.fill();ctx.strokeStyle='#203348';ctx.stroke();ctx.font='bold 12px system-ui';ctx.textAlign=x>area.x+area.w-65?'right':'left';ctx.textBaseline='middle';const lx=ctx.textAlign==='right'?x-10:x+10;ctx.strokeStyle='white';ctx.lineWidth=3;ctx.strokeText('Moon',lx,y);ctx.fillStyle='#805000';ctx.fillText('Moon',lx,y);ctx.restore();
 }
-function contours(lo,hi){const w=gridW,h=gridH,a=new Float32Array((w+1)*(h+1));a.fill(NaN);for(let y=0;y<=h;y++)for(let x=0;x<=w;x++){const v=inverseMoll(2*x/w-1,1-2*y/h);if(v){const s=sample(v);if(!result.valid||result.valid[s.i])a[y*(w+1)+x]=s.mag;}}
+function contours(lo,hi){const w=gridW,h=gridH,a=new Float32Array((w+1)*(h+1));a.fill(NaN);for(let y=0;y<=h;y++)for(let x=0;x<=w;x++){const v=inverseMoll(2*x/w-1,1-2*y/h);if(v){const s=sample(v);if(!$('hatch').checked||!result.valid||result.valid[s.i])a[y*(w+1)+x]=s.mag;}}
  ctx.lineWidth=.8;ctx.strokeStyle='#ffffffb0';ctx.font='11px system-ui';const usedLabels=[];
  const step=Number($('contour-step').value),first=Math.floor((lo+1e-9)/step)+1,last=Math.ceil((hi-1e-9)/step)-1,count=Math.max(1,last-first+1);
  for(let k=first;k<=last;k++){const level=Number((k*step).toFixed(1));ctx.lineWidth=count>1?.6+1.6*(k-first)/(count-1):1.2;ctx.beginPath();let label=null;for(let y=0;y<h;y++)for(let x=0;x<w;x++){const vals=[a[y*(w+1)+x],a[y*(w+1)+x+1],a[(y+1)*(w+1)+x+1],a[(y+1)*(w+1)+x]];if(!vals.every(Number.isFinite))continue;const corners=[[x,y],[x+1,y],[x+1,y+1],[x,y+1]],p=[];
@@ -99,4 +99,4 @@ function filename(){const r=savedRequest,stamp=r.utc.slice(0,19).replaceAll('-',
 function download(blob,name){const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),10000);}
 $('fits').onclick=async()=>{try{const bytes=fitsMap(result,savedRequest,manifest),blob=await new Response(new Blob([bytes]).stream().pipeThrough(new CompressionStream('gzip'))).blob();download(blob,filename()+'.fits.gz');}catch(e){$('status').textContent='FITS 저장 실패: '+e.message;}};
 $('pdf').onclick=()=>{document.title=filename();window.print();};$('png').onclick=()=>canvas.toBlob(blob=>download(blob,filename()+'.png'));
-try{if(!('Worker'in window)||!('DecompressionStream'in window)||!('CompressionStream'in window))throw Error('최신 Chrome, Edge, Firefox 또는 Safari가 필요합니다.');const response=await fetch(new URL('../data/manifest.json?v=sensitivity-5',import.meta.url));if(!response.ok)throw Error('manifest 읽기 실패');manifest=await response.json();$('moon-avoid').checked=true;$('moon-angle').value='60';$('anti').checked=true;$('elongation').value='90';panels();calculate();}catch(e){$('status').textContent=e.message+' · HTML을 직접 열지 말고 HTTP 서버 또는 GitHub Pages에서 실행하십시오.';}
+try{if(!('Worker'in window)||!('DecompressionStream'in window)||!('CompressionStream'in window))throw Error('최신 Chrome, Edge, Firefox 또는 Safari가 필요합니다.');const response=await fetch(new URL('../data/manifest.json?v=sensitivity-6',import.meta.url));if(!response.ok)throw Error('manifest 읽기 실패');manifest=await response.json();$('moon-avoid').checked=true;$('moon-angle').value='60';$('anti').checked=true;$('elongation').value='90';panels();calculate();}catch(e){$('status').textContent=e.message+' · HTML을 직접 열지 말고 HTTP 서버 또는 GitHub Pages에서 실행하십시오.';}
